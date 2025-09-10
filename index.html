@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jah's Personal Portfolio</title>
+    <style>
+        /* --- Global Styles & Smooth Scrolling --- */
+        html { scroll-behavior: smooth; } 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        /* --- Keyframes for Animations --- */
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+        @keyframes slideIn { from {transform: translateY(-50px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes rotateLogo { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- Navigation Bar --- */
+        .navbar {
+            background-color: rgba(30, 30, 30, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            padding: 0 1rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo svg { 
+            width: 50px; 
+            height: 50px;
+            animation: rotateLogo 20s linear infinite;
+        }
+        .nav-logo .j-letter { fill: #4CAF50; }
+        .nav-links { list-style: none; display: flex; margin: 0; padding: 0; }
+        .nav-links li a {
+            display: block; color: #e0e0e0; text-decoration: none;
+            padding: 1.5rem 1rem; font-weight: 500;
+            transition: color 0.3s ease, background-color 0.3s ease;
+        }
+        .nav-links li a:hover { color: #ffffff; background-color: #333333; }
+
+        /* --- General Section Styling --- */
+        .section {
+            padding: 6rem 2rem 4rem; max-width: 1200px;
+            margin: 0 auto; text-align: center;
+        }
+        .section:first-of-type { padding-top: 10rem; }
+        .section h2 { font-size: 2.5rem; margin-bottom: 1rem; color: #4CAF50; }
+        .section p { font-size: 1.1rem; max-width: 800px; margin: 0 auto 2rem auto; text-align: left; }
+
+        /* --- Hero Section --- */
+        #home .hero-logo svg { width: 150px; height: 150px; margin-bottom: 1.5rem; }
+        #home p { text-align: center; }
+
+        /* --- About Me Section --- */
+        #about { background-color: #1e1e1e; }
+        
+        /* --- Simple & Reliable Car Showcase --- */
+        .gallery-section-wrapper {
+            position: relative;
+        }
+        .gallery-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 2rem 0;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .gallery-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .gallery-track {
+            display: flex;
+            padding: 0 2rem;
+        }
+
+        .gallery-item {
+            flex-shrink: 0;
+            width: 280px;
+            height: 380px;
+            margin-right: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease-out;
+            cursor: pointer;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) scale(1.03);
+        }
+        
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: calc(100% + 40px);
+            left: -20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            background-color: rgba(40, 40, 40, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            pointer-events: all;
+            transition: background-color 0.3s ease;
+        }
+        .nav-btn:hover {
+            background-color: rgba(76, 175, 80, 0.8);
+        }
+        #prev-btn { margin-left: -5px; }
+        #next-btn { margin-right: -5px; }
+
+        /* --- Skills Section --- */
+        #skills { background-color: #1e1e1e; }
+        .skills-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 3rem; }
+        .skill-widget { background-color: #2a2a2a; padding: 1.5rem; border-radius: 8px; width: 250px; text-align: center; }
+        .skill-widget h4 { margin-top: 0; color: #4CAF50; }
+
+        /* --- Contact Section --- */
+        #contact p { text-align: center; }
+        .social-icons { margin-top: 2rem; text-align: center; }
+        .social-icons a { margin: 0 15px; display: inline-block; }
+        .social-icons svg { width: 40px; height: 40px; fill: #e0e0e0; transition: fill 0.3s ease, transform 0.3s ease; }
+        .social-icons a:hover svg { fill: #4CAF50; transform: scale(1.1); }
+        
+        /* --- Gemini Assistant Styles --- */
+        .gemini-fab {
+            position: fixed; bottom: 25px; right: 25px;
+            width: 60px; height: 60px;
+            background: linear-gradient(45deg, #4CAF50, #81C784);
+            border-radius: 50%; display: flex; justify-content: center;
+            align-items: center; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease; z-index: 1500;
+        }
+        .gemini-fab:hover { transform: scale(1.1); }
+        .gemini-fab svg { width: 32px; height: 32px; fill: #121212; }
+        .modal {
+            display: none; position: fixed; z-index: 2000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+        .modal-content {
+            background-color: #2a2a2a; color: #e0e0e0; margin: 10% auto;
+            padding: 25px; border: 1px solid #444; width: 90%;
+            max-width: 600px; border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5); animation: slideIn 0.4s;
+            display: flex; flex-direction: column;
+            height: 70vh; max-height: 600px;
+        }
+        .close-button {
+            color: #aaa; align-self: flex-end; font-size: 28px;
+            font-weight: bold; cursor: pointer;
+        }
+        .close-button:hover, .close-button:focus { color: white; }
+        #gemini-response-area {
+            flex-grow: 1; overflow-y: auto; padding: 10px;
+            border: 1px solid #444; border-radius: 5px;
+            margin: 10px 0 15px 0; background-color: #1e1e1e;
+        }
+        .gemini-message {
+            margin: 0 0 10px 0; padding: 10px; border-radius: 8px;
+            max-width: 85%; line-height: 1.4; word-wrap: break-word;
+        }
+        .gemini-message.user {
+            background-color: #333; color: #e0e0e0;
+            margin-left: auto; text-align: left;
+        }
+        .gemini-message.assistant {
+            background-color: #2c2c2c; color: #e0e0e0;
+            margin-right: auto; text-align: left;
+        }
+        .gemini-message.loading { text-align: center; }
+        .gemini-message.error { background-color: #5c2c2c; text-align: center; }
+        .gemini-input-container { display: flex; gap: 10px; }
+        #gemini-input {
+            flex-grow: 1; padding: 10px; border-radius: 5px;
+            border: 1px solid #444; background-color: #333;
+            color: #e0e0e0; resize: none; height: 50px;
+            font-size: 1rem; font-family: inherit;
+        }
+        #gemini-submit-btn {
+            background-color: #4CAF50; color: #121212; border: none;
+            padding: 0 20px; border-radius: 5px; cursor: pointer;
+            font-weight: bold; transition: background-color 0.3s ease;
+        }
+        #gemini-submit-btn:hover { background-color: #66BB6A; }
+        .loader {
+            border: 5px solid #444; border-radius: 50%;
+            border-top: 5px solid #4CAF50; width: 25px; height: 25px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* --- Footer --- */
+        .footer { background-color: #1e1e1e; color: #aaa; text-align: center; padding: 1.5rem 1rem; font-size: 0.9rem; }
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; padding: 0.5rem 1rem; }
+            .nav-links li a { padding: 0.75rem; }
+            .section { padding: 4rem 1rem 2rem; }
+            .section:first-of-type { padding-top: 10rem; }
+            .nav-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-logo">
+            <a href="#home">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs><style>.j-letter { font-family: 'Georgia', serif; font-size: 100px; font-weight: bold; }</style></defs>
+                    <text x="35" y="80" class="j-letter" style="opacity:0.6;">J</text>
+                    <text x="20" y="80" class="j-letter" style="opacity:0.8;">J</text>
+                    <text x="5" y="80" class="j-letter">J</text>
+                </svg>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Me</a></li>
+            <li><a href="#car-showcase">Car Showcase</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="section">
+        <div class="hero-logo">
+             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><style>.j-letter { font-family: 'Georgia', serif; font-size: 100px; font-weight: bold; fill: #4CAF50; }</style></defs>
+                <text x="35" y="80" class="j-letter" style="opacity:0.6;">J</text>
+                <text x="20" y="80" class="j-letter" style="opacity:0.8;">J</text>
+                <text x="5" y="80" class="j-letter">J</text>
+            </svg>
+        </div>
+        <h1>A Digital Portfolio</h1>
+        <p>Welcome! This website showcases my skills and passions, all hosted on Amazon S3.</p>
+    </section>
+
+    <section id="about" class="section">
+        <h2>About Me</h2>
+        <p>
+            Hello! I'm an aspiring IT professional with a passion for all things tech, from modern cloud infrastructure to classic retro gadgets. I am currently deepening my expertise in a Cloud Computing and Virtualization program, building a strong foundation for a future as a cloud specialist.
+        </p>
+        <p>
+            I am actively pursuing industry certifications to validate my skills. I've already earned the CompTIA Tech+ certification and have passed the CompTIA A+ Core 1 (220-1101) exam. I am now focused on completing my A+ and Cloud+ certifications. My goal is to leverage these skills to solve complex problems and contribute to a major tech company.
+        </p>
+    </section>
+
+    <section id="car-showcase" class="section">
+        <h2>Car Showcase</h2>
+        <p style="text-align: center;">A collection of my favorite car pictures.</p>
+        <div class="gallery-section-wrapper">
+            <div class="gallery-container" id="gallery-container">
+                <div class="gallery-track">
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0219.JPEG" alt="Silver BMW"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0232.JPEG" alt="Car 2"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0932.JPEG" alt="Car 3"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0933.JPEG" alt="Car 4"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0935.JPEG" alt="Car 5"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_0967.JPEG" alt="Car 6"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_3415.JPEG" alt="Car 7"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_3417.JPEG" alt="Car 8"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_4422.JPEG" alt="Car 9"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_4425.JPEG" alt="Car 10"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_6031.JPEG" alt="Car 11"></div>
+                    <div class="gallery-item"><img src="https://jah-getbuckets0.s3.us-east-1.amazonaws.com/IMG_6103.JPEG" alt="Car 12"></div>
+                </div>
+            </div>
+            <div class="gallery-nav">
+                <button id="prev-btn" class="nav-btn">&#10094;</button>
+                <button id="next-btn" class="nav-btn">&#10095;</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="section">
+        <h2>My Skills</h2>
+        <div class="skills-container">
+            <div class="skill-widget">
+                <h4>Certifications</h4>
+                <p>CompTIA Tech+, A+ & Cloud+ in Progress</p>
+            </div>
+             <div class="skill-widget">
+                <h4>Cloud Services</h4>
+                <p>Amazon S3, AWS Basics, Soft Skills</p>
+            </div>
+             <div class="skill-widget">
+                <h4>Interests</h4>
+                <p>Automotive, Retro Gadgets, Instrumentals and more...</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <h2>Get In Touch</h2>
+        <p>You can find me on the following platforms.</p>
+        <div class="social-icons">
+            <a href="https://www.linkedin.com/in/jjj007" aria-label="LinkedIn" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+            <a href="https://github.com/jahredeli04966" aria-label="GitHub" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+            <a href="mailto:jahredeli096@gmail.com" aria-label="Email"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-21.518 14v-11.817l10 8.104 10-8.104v11.817h-20z"/></svg></a>
+        </div>
+    </section>
+
+    <div class="gemini-fab" id="gemini-fab">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.25a9.75 9.75 0 0 0-9.75 9.75c0 4.39 2.9 8.1 6.83 9.33.2.04.37-.12.37-.32v-1.6c0-.3-.18-.56-.45-.65A5.74 5.74 0 0 1 6.25 12a5.75 5.75 0 0 1 5.75-5.75 5.75 5.75 0 0 1 5.75 5.75 5.75 5.75 0 0 1-2.75 4.85c-.27.1-.45.35-.45.65v1.6c0 .2.17.36.37.32 3.92-1.24 6.83-4.94 6.83-9.33A9.75 9.75 0 0 0 12 2.25zM12 0a12 12 0 0 1 12 12c0 5.43-3.6 10.02-8.63 11.48-.26.06-.62-.1-.62-.39v-1.61c0-.33-.2-.64-.5-.76a5.74 5.74 0 0 0-5.5 0c-.3.12-.5.43-.5.76v1.6c0 .3-.36.45-.62.39A12 12 0 0 1 0 12 12 12 0 0 1 12 0z"/></svg>
+    </div>
+
+    <div id="gemini-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3>Gemini Assistant</h3>
+            <div id="gemini-response-area">
+                <!-- UPDATED: More general initial message -->
+                <p class="gemini-message assistant">Hello! How can I help you today?</p>
+            </div>
+            <div class="gemini-input-container">
+                <!-- UPDATED: More general placeholder -->
+                <textarea id="gemini-input" placeholder="Ask Gemini anything..." rows="1"></textarea>
+                <button id="gemini-submit-btn">Send</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer"><p>&copy; 2025 J's Portfolio. All Rights Reserved.</p></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Gallery Button Scroll Logic with Loop ---
+            const galleryContainer = document.getElementById('gallery-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (galleryContainer && prevBtn && nextBtn) {
+                const scrollAmount = 300; 
+
+                prevBtn.addEventListener('click', () => {
+                    const atStart = galleryContainer.scrollLeft === 0;
+                    if (atStart) {
+                        galleryContainer.scrollLeft = galleryContainer.scrollWidth - galleryContainer.clientWidth;
+                    } else {
+                        galleryContainer.scrollLeft -= scrollAmount;
+                    }
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    const atEnd = galleryContainer.scrollLeft >= (galleryContainer.scrollWidth - galleryContainer.clientWidth - 1);
+                    if (atEnd) {
+                        galleryContainer.scrollLeft = 0;
+                    } else {
+                        galleryContainer.scrollLeft += scrollAmount;
+                    }
+                });
+            }
+            
+            // --- Gemini Assistant Logic ---
+            const fab = document.getElementById('gemini-fab');
+            const geminiModal = document.getElementById('gemini-modal');
+            const closeButton = geminiModal.querySelector('.close-button');
+            const submitButton = document.getElementById('gemini-submit-btn');
+            const inputArea = document.getElementById('gemini-input');
+            const responseArea = document.getElementById('gemini-response-area');
+            
+            fab.onclick = () => { geminiModal.style.display = 'flex'; };
+            closeButton.onclick = () => { geminiModal.style.display = 'none'; };
+            window.onclick = (event) => { if (event.target == geminiModal) geminiModal.style.display = 'none'; };
+
+            const handleChatSubmit = () => {
+                const prompt = inputArea.value.trim();
+                if (!prompt) return;
+                addMessage(prompt, 'user');
+                inputArea.value = '';
+                showLoadingIndicator();
+                callGemini(prompt);
+            };
+            submitButton.onclick = handleChatSubmit;
+            inputArea.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    handleChatSubmit();
+                }
+            });
+
+            function addMessage(text, sender, type = 'message') {
+                const messageElement = document.createElement('p');
+                messageElement.className = `gemini-message ${sender}`;
+                if (type === 'loading') {
+                    const loader = document.createElement('div');
+                    loader.className = 'loader';
+                    messageElement.appendChild(loader);
+                } else {
+                    messageElement.textContent = text;
+                }
+                responseArea.appendChild(messageElement);
+                responseArea.scrollTop = responseArea.scrollHeight;
+            }
+            function showLoadingIndicator() { addMessage('', 'assistant', 'loading'); }
+            function removeLoadingIndicator() {
+                const loader = responseArea.querySelector('.loader');
+                if (loader) loader.parentElement.remove();
+            }
+            async function callGemini(prompt) {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = { contents: [{ parts: [{ text: prompt }] }] };
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (response.status === 403) {
+                             throw new Error(`API Error 403: Access Forbidden. This may be due to an invalid API key or incorrect project permissions.`);
+                        }
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+                    const result = await response.json();
+                    removeLoadingIndicator();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    addMessage(text || "Sorry, I couldn't get a response.", 'assistant');
+                } catch (error) {
+                    console.error("Error calling Gemini API:", error);
+                    removeLoadingIndicator();
+                    addMessage(`Error: ${error.message}`, 'assistant error');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
